@@ -1,0 +1,6 @@
+.claude/
+__pycache__/
+*.mp3
+*.mp4
+*.zip
+.DS_Store
