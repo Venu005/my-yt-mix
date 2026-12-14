@@ -18,7 +18,7 @@ brew install yt-dlp ffmpeg
 python3 ytmix_web.py
 ```
 
-It prints two links:
+It prints the links (a Tailscale one too, if connected):
 
 ```
 Mac:   http://localhost:8765/?k=<key>

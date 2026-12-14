@@ -394,6 +394,20 @@ def lan_ip() -> str:
         s.close()
 
 
+def tailscale_ip() -> str:
+    """The Mac's Tailscale address (100.64.0.0/10), if Tailscale is connected."""
+    try:
+        out = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    for word in out.split():
+        parts = word.split(".")
+        if len(parts) == 4 and parts[0] == "100" and all(x.isdigit() for x in parts) \
+                and 64 <= int(parts[1]) <= 127:
+            return word
+    return ""
+
+
 def main():
     global TOKEN, OUT_ROOT
     p = argparse.ArgumentParser()
@@ -413,7 +427,10 @@ def main():
     print(f"Saving to: {OUT_ROOT}")
     print(f"Mac:   http://localhost:{a.port}/?k={TOKEN}")
     print(f"Phone: http://{lan_ip()}:{a.port}/?k={TOKEN}   (same Wi-Fi)")
-    print("Ctrl+C to stop.")
+    ts = tailscale_ip()
+    print(f"Anywhere: http://{ts}:{a.port}/?k={TOKEN}   (Tailscale)" if ts else
+          "Anywhere: connect Tailscale on this Mac to get a link that works away from home")
+    print("Ctrl+C to stop.", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
